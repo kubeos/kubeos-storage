@@ -302,8 +302,13 @@ def provision(claim):
     node = meta["annotations"]["volume.kubernetes.io/selected-node"]
     directory = volume_dir(uid)
 
-    # 0777 like the upstream helper's `mkdir -m 0777`: a Pod may run as any UID and
-    # there is no CSI to translate ownership on a single-user appliance.
+    # 0777 by design, like the upstream local-path helper's `mkdir -m 0777`: a Pod
+    # may run as any UID and there is no CSI driver to translate ownership on a
+    # single-user appliance. A normal Pod only sees its own volume; a Pod with a
+    # hostPath or privileged mount can reach this parent directory and read the
+    # other volumes - the accepted trade-off. Tightening this to 0750 would require
+    # every workload to set fsGroup (and hostPath does not reliably apply it), so it
+    # would break non-root Pods without one.
     try:
         os.makedirs(directory, mode=0o777, exist_ok=True)
         os.chmod(directory, 0o777)
