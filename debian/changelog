@@ -1,3 +1,10 @@
+kubeos-storage (1.0.0-18) trixie; urgency=medium
+
+  * kubeos-storage-init: remove the previous pod-data comment block from /etc/fstab
+    before writing the new one, so a second run (installer + first boot) no longer
+    stacks a duplicate copy of the comments.
+ -- KubeOS <mail@kubeos.in>  Mon, 01 Dec 2026 15:05:00 +0530
+
 kubeos-storage (1.0.0-17) trixie; urgency=medium
 
   * Relicensed to AGPL-3.0: this package's own code is now under the GNU Affero

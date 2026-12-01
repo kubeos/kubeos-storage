@@ -234,7 +234,17 @@ mkdir -p "$DATA_MOUNT"
 # them) and no dependency on STATE_DIR being writable.
 tmp=/etc/.fstab.kubeos.new
 {
-    grep -vF " $DATA_MOUNT " /etc/fstab || true
+    # Remove the previous KubeOS pod-data block - its comment lines AND the mount
+    # line - before writing the new one. `grep -vF " $DATA_MOUNT "` only removed the
+    # mount line, so every run stacked another copy of the comment block (measured
+    # 2026-12-01: the block appeared twice after the installer and the first boot).
+    awk -v mnt="$DATA_MOUNT" '
+        /^# KubeOS: pod data on the thin pool/ { skip = 1; next }
+        skip && $0 ~ (" " mnt " ") { skip = 0; next }
+        skip { next }
+        $0 ~ (" " mnt " ") { next }
+        { print }
+    ' /etc/fstab
     printf '# KubeOS: pod data on the thin pool (%s/%s). The discard option returns freed\n' "$VG" "$DATA_POOL"
     printf '# blocks to the pool, and fstrim.timer is enabled as well, because online\n'
     printf '# discard is best-effort and a pool that is never trimmed only ever grows.\n'
