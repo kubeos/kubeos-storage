@@ -1,3 +1,11 @@
+kubeos-storage (1.0.0-19) trixie; urgency=medium
+
+  * Fixes from the 2026-12-08 audit: kubeos-storage-init and
+    kubeos-storage-provisioner print usage for --help instead of running their
+    default action (the provisioner used to start the daemon).
+
+ -- KubeOS <mail@kubeos.in>  Mon, 08 Dec 2026 22:42:00 +0530
+
 kubeos-storage (1.0.0-18) trixie; urgency=medium
 
   * kubeos-storage-init: remove the previous pod-data comment block from /etc/fstab
