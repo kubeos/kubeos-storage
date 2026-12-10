@@ -443,6 +443,10 @@ def one_round(sweep_only=False):
 
 
 def main():
+    # --help must never start the provisioner (a capability probe that starts a daemon is a trap).
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print("usage: kubeos-storage-provisioner [--sweep-only]")
+        return 0
     sweep_only = "--sweep-only" in sys.argv[1:]
     signal.signal(signal.SIGTERM, on_term)
     signal.signal(signal.SIGINT, on_term)
